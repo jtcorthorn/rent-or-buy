@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+MIT License
+
+Copyright (c) 2026 Rent or Buy contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Compare renting, buying and waiting, month by month. Find the price and the length of stay that change the answer. Works offline with no account.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fbf8f0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Rent or Buy? · A housing calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23234f89' d='M1 16L11 6 21 16V35H1Z'/%3E%3Cpath fill='%23b34928' d='M21 16L30 6 39 16V35H21Z'/%3E%3C/svg%3E">
+<style>:root{--paper:#fbf8f0;--ink:#202b2e;--muted:#536061;--blue:#234f89;--clay:#a33f21;--rule:#d3d1c6;--soft:#f2eee4;--serif:Georgia,'Times New Roman',serif;--mono:'Cascadia Mono',Consolas,monospace;font:16px/1.5 'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--paper);scroll-behavior:smooth}
+*{box-sizing:border-box}body,p,h1,h2,h3,figure,dl,dd{margin:0}button,input,select{font:inherit;color:inherit}button,select,summary,input[type=range]{cursor:pointer}
+button{border:0;background:none;padding:0}a{color:inherit;text-decoration:none}input,select{min-width:0}a:hover,.text:hover,summary:hover{color:var(--clay)}:focus-visible{outline:3px solid #0d69bc;outline-offset:4px}button:disabled{cursor:wait;opacity:.55}
+.shell{width:min(1180px,90%);margin:auto}.skip{position:absolute;top:-200px;left:10px;padding:10px 20px;background:white;z-index:20}.skip:focus{top:10px}
+header{border-bottom:1px solid var(--rule)}.mast,.line,.actions,.tools,nav,.brand,.dark,.outline,.key,.privacy,.currency{display:flex;align-items:center}
+.mast,.line{justify-content:space-between;gap:16px}.mast{height:76px}.brand{font:700 24px/1 var(--serif);letter-spacing:-1px;gap:10px}.brand svg{width:40px;height:38px}.mast nav{gap:36px}.mast nav,.actions,.tools,.text,.outline,.dark{font-weight:600;font-size:14px}.mast nav a{padding:12px 0}
+.actions,.tools{gap:23px}.dark,.outline{gap:8px;justify-content:center;min-height:42px;border-radius:6px;padding:0 17px;border:1px solid var(--ink);transition:background .15s,color .15s}.dark{background:var(--ink);color:#fffdf7;gap:0}.dark svg{margin-right:9px}.wide{white-space:pre}.dark:hover{background:#405658}.outline:hover{background:var(--soft)}.outline span{font-size:20px;font-weight:400;line-height:1}
+#top,.section,#calculator{scroll-margin:18px}
+.hero{display:grid;grid-template-columns:.91fr 1.09fr;align-items:center;gap:5%;padding:47px 0 37px}
+.lede{padding-top:6px}.eyebrow,.chartKey,.caption,.metric>span,.mainlabel{font:600 12px/1.5 var(--mono);letter-spacing:1.35px;text-transform:uppercase;color:var(--muted)}
+.eyebrow{display:flex;align-items:center;gap:10px}.eyebrow:before{width:8px;height:8px;background:#d88b37;border-radius:50%;content:''}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.8vw,104px);letter-spacing:-.074em;margin:13px 0 18px;white-space:nowrap}h1 i{font-weight:400;color:var(--clay);letter-spacing:-.075em}
+h2{font-size:clamp(33px,3.3vw,49px);letter-spacing:-.055em}h3{font-size:26px;letter-spacing:-.04em}
+#call{font-size:clamp(22px,1.9vw,31px);font-weight:500;letter-spacing:-.038em;line-height:1.25;text-wrap:pretty;min-height:2.5em;max-width:21em}
+#call strong{font-weight:700}.rentText,.rental{color:var(--blue)}.buyText,.sale{color:var(--clay)}
+#meaning,.subhead,.method p,.lede .caption{color:var(--muted);font-size:16px;line-height:1.58;max-width:66ch;text-wrap:pretty}
+#meaning{margin-top:10px;max-width:47ch}.duration{max-width:465px;margin-top:26px}.duration label{display:flex;justify-content:space-between;align-items:baseline;gap:15px;font-weight:600}
+#yearText{font:italic 24px var(--serif);letter-spacing:-.02em;white-space:nowrap}
+input[type=range]{appearance:none;display:block;width:100%;height:29px;margin:7px 0 0;border:none;background:transparent;padding:0;--pos:13.8%;--on:var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(to right,var(--on) var(--pos),#d9d7cd var(--pos))}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--paper);border:3px solid var(--on);width:21px;height:21px;border-radius:50%;margin-top:-8px;box-shadow:0 1px 2px #17232c22}
+input[type=range]::-moz-range-track{height:5px;background:linear-gradient(to right,var(--on) var(--pos),#d9d7cd var(--pos));border-radius:8px}
+input[type=range]::-moz-range-thumb{background:var(--paper);border:3px solid var(--on);width:16px;height:16px;border-radius:50%}
+.scale,.chartControl{display:flex;justify-content:space-between;align-items:center;gap:12px}.scale{font:12px var(--mono);color:var(--muted)}#breakTeaser{margin-top:16px;min-height:25px;color:var(--muted);font-size:14px}
+.text,#breakTeaser button,.github{display:inline-block;text-decoration:underline;text-decoration-color:#8a8c83;text-underline-offset:4px;text-decoration-thickness:1px}.github{text-decoration:none}.text:hover,#breakTeaser button:hover{text-decoration-color:currentColor}
+#breakTeaser button{font-weight:600;color:var(--ink)}
+.houses{align-self:center;position:relative;margin-top:-14px;min-width:0}.street{width:100%;display:block;overflow:visible}.rental .glass{fill:#e6f1f4}.sale .glass{fill:#ffecd4}.orb{transition:transform .55s cubic-bezier(.26,.81,.32,1)}
+.houses[data-winner=rent] .rental .glass,.houses[data-winner=buy] .sale .glass{fill:#ffe3a0}.glass{transition:fill .35s}
+.houses figcaption{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:5px 5% 11px;position:relative}
+.houses figcaption>div{padding:4px 8px;min-width:0}.houses figcaption>div+div{border-left:1px solid var(--rule)}
+.houses figcaption strong{font:normal clamp(28px,2.5vw,39px)/1.2 var(--serif);letter-spacing:-.045em;display:block;font-variant-numeric:lining-nums;overflow-wrap:anywhere}
+.houses figcaption span,.key{font:600 13px/1.5 'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.houses figcaption span:before,.key:before{content:'';display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:currentColor}
+.houses .caption{text-align:center;font:13px/1.5 'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none}
+#calculator{padding:27px 0 29px;border-block:1px solid var(--ink)}
+#calculator h2{font-size:33px}.sectionHeading{margin-bottom:24px}.currency{gap:10px;font-size:13px;color:var(--muted)}select{background:var(--paper);border:1px solid #a4a69e;border-radius:5px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.field>span{display:block;font-size:14px;font-weight:600;margin-bottom:7px}.box{display:flex;align-items:center;background:#fffef9;border:1px solid #acafa8;border-radius:7px;height:46px;padding:0 12px;gap:7px;color:var(--muted)}.box:focus-within{outline:3px solid #0d69bc;outline-offset:1px}.box input{width:100%;appearance:textfield;background:transparent;border:0;outline:0;color:var(--ink);font-size:18px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums}.box input::-webkit-inner-spin-button,.box input::-webkit-outer-spin-button{appearance:none}
+.box:has(input[aria-invalid=true]){border-color:var(--clay);background:#fff1e9}.field select{width:100%;height:46px;background:#fffef9}.field small{display:block;line-height:1.4;font-size:12px;margin-top:6px;color:#57615f}
+.primary .box{height:53px;padding:0 15px}.primary input{font-size:22px;letter-spacing:-.03em}.below{margin:21px 0 0}
+#extra fieldset{border:0;border-top:1px solid var(--rule);margin:27px 0;padding:19px 0 0;min-width:0}
+#extra legend{padding:0 14px 0 0;font-weight:600;font-size:17px;letter-spacing:-.02em}.privacy{gap:6px;font-size:13px;color:var(--muted);margin-top:20px}.privacy svg{flex:none}
+.warning,#feedback{color:#733514;background:#ffefd7;padding:14px 18px;border-left:4px solid #a2461e;margin:0 0 25px;font-size:15px;line-height:1.6}
+#feedback{position:sticky;top:8px;z-index:6;box-shadow:0 3px 14px #2f302622;margin-top:10px}
+.section{padding:55px 0 60px;border-bottom:1px solid var(--rule)}.section h2+.subhead{margin-top:14px}.sectionHeading:has(+.subhead){margin-bottom:14px}
+.subhead{font-size:17px;max-width:76ch;margin-bottom:24px}
+.chartFrame{border:1px solid var(--rule);background:#fffef9;padding:23px 26px;border-radius:10px}
+.chartKey{letter-spacing:.6px}.chartKey>div{display:flex;gap:21px}.chartKey .key{white-space:nowrap}#chart svg{display:block;width:100%;overflow:visible;margin:12px 0}
+.chartControl{gap:34px}.chartControl input{flex:1}.chartControl output{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;min-width:185px;text-align:right}.tiles,.ledgers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;gap:24px}
+.metric{border-right:1px solid var(--rule);padding-right:20px}.metric:last-child{border:0}.metric>span{letter-spacing:.7px}.metric b{display:block;font:normal clamp(28px,2.7vw,42px)/1.35 var(--serif);letter-spacing:-.045em;margin:5px 0;overflow-wrap:anywhere}.metric p,.caption,.drawer p,.note{font:14px/1.5 'Segoe UI',system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--muted)}
+.ledgers{grid-template-columns:repeat(2,minmax(0,1fr));gap:6%;margin-bottom:25px}.ledgers h3{margin-bottom:14px}dl div{display:flex;gap:20px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}dl div.total{border-bottom:1px solid var(--ink);font-weight:600}.ledger .note{margin-top:14px}
+details{border-top:1px solid var(--rule)}summary::marker{content:''}summary::-webkit-details-marker{display:none}summary{list-style:none;padding:16px 0;font-weight:600;display:flex;align-items:center;gap:15px;justify-content:space-between}summary:after{content:'+';font-size:23px;line-height:1;font-weight:400}details[open] summary:after{content:'−'}.drawer{border-bottom:1px solid var(--rule)}.drawer p{margin-bottom:20px}.drawer .ledgers{margin:4px 0 22px}
+.scroll{overflow-x:auto;overscroll-behavior-inline:contain;margin:16px 0}.scroll table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.scroll td,.scroll th{padding:15px 14px;border-bottom:1px solid var(--rule)}.scroll th{font-size:13px;color:var(--muted);font-weight:600;text-align:right}.scroll tr>:first-child{text-align:left;padding-left:10px}.scroll tr>:last-child{padding-right:10px}.scroll tbody tr:hover,.scroll tr.selected{background:var(--soft)}.scroll .small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+.method{display:grid;grid-template-columns:.8fr 1.2fr;gap:9%;border:0}.method h2{margin:11px 0 17px}.method p{font-size:16px;margin:0 0 17px}.notes details:last-child{border-bottom:1px solid var(--rule)}.notes summary{font-size:17px}.notes p{font-size:15px}.notes p+p{margin-top:-6px}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--muted);padding:25px 0 32px}
+#notice{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:10;background:var(--ink);color:white;font-size:14px;border-radius:6px;padding:12px 20px;max-width:92vw;width:max-content}
+[hidden]{display:none!important}
+@media (max-width:1020px){
+ .hero{gap:3%;grid-template-columns:1fr 1fr;padding:30px 0}h1{font-size:7vw}.mast nav{gap:18px}.mast{height:69px}
+ .hero #meaning{font-size:15px}.actions,.tools{gap:15px}.houses figcaption{margin-inline:0}.houses figcaption strong{font-size:29px}.grid{gap:15px}.box{padding:0 9px}.primary .box{padding:0 10px}.primary input{font-size:20px}
+ .section{padding:40px 0}.ledgers{gap:4%}
+}
+@media (max-width:850px){
+ .mast nav{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr 1fr}.duration label{font-size:14px}
+ #call{min-height:0;font-size:22px}.hero #meaning{font-size:14px}#yearText{font-size:21px}.houses figcaption strong{font-size:24px}.houses figcaption span{font-size:12px}
+ .chartKey{flex-wrap:wrap;gap:8px}.chartFrame{padding:16px}.metric{padding-right:12px}.tiles{gap:17px}.metric>span{font-size:11px}.metric b{font-size:30px}.method{grid-template-columns:1fr;gap:25px}
+ .ledgers{grid-template-columns:1fr;gap:25px}.sectionHeading{flex-wrap:wrap;gap:14px}
+}
+@media (max-width:690px){
+ .shell{width:90%}.brand{font-size:20px;gap:6px}.brand svg{width:29px;height:28px}.mast{height:64px;gap:6px}.actions{gap:15px}.actions a,.actions button{font-size:13px}.actions .dark{padding:0 10px;min-height:36px}.actions svg{width:14px;margin-right:5px}.wide{display:none}
+ .hero{grid-template-columns:1fr;gap:15px;padding:22px 0}.lede{padding:0}.eyebrow{font-size:11px}h1{font-size:clamp(55px,13.9vw,83px);margin:8px 0 10px;letter-spacing:-.07em}
+ #call{font-size:23px;line-height:1.22;min-height:2.44em}.hero #meaning{max-width:50ch;line-height:1.45;margin-top:9px}.duration{margin-top:16px;max-width:100%}.duration label{font-size:15px}
+ input[type=range]{margin-top:3px}#breakTeaser{font-size:13px;margin-top:10px;min-height:19px}.houses{width:100%;margin:-8px auto 0;max-width:422px}.street{width:96%;margin:0 auto}.houses figcaption strong{font-size:clamp(23px,6.9vw,33px)}.houses figcaption{margin:0 0 6px}.houses .caption{font-size:12px}
+ #calculator{padding:23px 0}#calculator h2{font-size:30px}.tools{justify-content:space-between;gap:20px}.currency{gap:7px}.currency select{padding:6px 7px}.sectionHeading{margin-bottom:18px}.sectionHeading>.tools{width:100%}.field>span{font-size:13px;margin-bottom:6px}.field small{font-size:12px}.box{height:43px;gap:6px;padding:0 9px;font-size:14px}.primary .box{height:45px}.primary input,.box input{font-size:17px}
+ .below{gap:15px;flex-wrap:wrap;margin-top:17px}.outline,.tools,.text{font-size:13px}.below .tools{gap:13px}.outline{padding:0 12px}.privacy{align-items:flex-start;font-size:12px}
+ .section{padding:32px 0}h2{font-size:34px}.subhead,.method p{font-size:15px}.tiles{grid-template-columns:1fr;gap:16px;margin-top:19px}.metric{border:0;border-bottom:1px solid var(--rule);padding:0 0 15px}.metric:last-child{padding:0}.metric b{margin:2px 0;font-size:33px}.chartFrame{padding:13px}.chartControl{display:block}.chartControl output{display:block;text-align:center;margin-top:6px;font-size:14px}.chartKey{font-size:10px}.chartKey .key{font-size:12px}.chartKey>div{gap:13px}dl div{font-size:14px}.scroll table{font-size:14px}.scroll td,.scroll th{padding:13px 12px}.scroll tr>:first-child{padding-left:3px}.notes summary{font-size:16px}footer .line{flex-wrap:wrap;font-size:13px}
+}
+@media(max-width:370px){.brand{font-size:18px}.brand svg{width:24px}.actions{gap:10px}.actions a,.actions button{font-size:12px}.actions .dark{padding:0 8px}.actions svg{display:none}.primary .box,.box{padding:0 6px}.tools .text,.currency{font-size:12px}.below .tools{gap:9px}.grid{gap:12px}.field>span{font-size:12px}.houses figcaption strong{font-size:22px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+@media print{
+ :root{background:white;font-size:10pt;print-color-adjust:exact}header,footer,.actions,.tools,.below,button,.privacy,.chartControl,.method,#undo,.duration input,.scale,.skip{display:none!important}
+ .shell{width:100%}.hero{grid-template-columns:1fr 1fr;gap:5%;padding:15px 0}.hero h1{font-size:43pt}#call{font-size:16pt;min-height:auto}
+ .hero #meaning,.subhead{font-size:10pt}.houses figcaption strong{font-size:18pt}.houses figcaption span{font-size:10pt}.grid,.primary{grid-template-columns:repeat(4,minmax(0,1fr))}.box input,.primary input{font-size:12pt}
+ #calculator,.section{padding:18px 0}.section h2,#calculator h2{font-size:21pt}.sectionHeading{margin-bottom:12px}.chartFrame,.hero,.tiles,.ledger,.scroll,fieldset{break-inside:avoid}.chartFrame{padding:10px}.tiles{grid-template-columns:repeat(3,1fr);gap:12px}.metric{border:0}.metric b{font-size:19pt}.metric p,.metric>span{font-size:9pt}.ledgers{grid-template-columns:1fr 1fr;gap:5%}
+ .scroll{overflow:visible}.scroll table,.scroll th,.scroll .small,dl div{font-size:9pt;white-space:normal}.scroll td,.scroll th{padding:7px 4px}
+}</style>
+</head>
+<body>
+<a class="skip" href="#calculator">Skip to the calculator</a>
+<header><div class="shell mast">
+ <a href="#top" class="brand" aria-label="Rent or Buy home"><svg aria-hidden="true" viewBox="0 0 42 38" fill="none"><path d="M1 15L11 5L21 15V33H1Z" fill="#254f89"/><path d="M21 15L31 5L41 15V33H21Z" fill="#b44828"/><path d="M6 16H10V21H6ZM12 16H16V21H12ZM26 16H30V21H26ZM32 16H36V21H32ZM8 26H14V33H8ZM28 26H34V33H28Z" fill="#fbf8f0"/></svg>Rent or Buy</a>
+ <nav aria-label="Sections"><a href="#calculator">Calculator</a><a href="#timeline">Break-even</a><a href="#method">Method</a></nav>
+ <div class="actions"><a class="github" href="https://github.com/jtcorthorn/rent-or-buy" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="dark" id="download"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 1V13M5 8L10 13L15 8M2 13V18H18V13"/></svg>Download<span class="wide"> HTML</span></button></div>
+</div></header>
+<main class="shell" id="top">
+ <noscript><p>Enable JavaScript for the interactive comparison. You can also run the model from the command line.</p></noscript>
+ <div id="feedback" role="alert" hidden></div>
+ <section class="hero" aria-labelledby="question">
+  <div class="lede">
+   <div class="eyebrow" id="state">Fictional example · USD</div>
+   <h1 id="question">Rent <i>or</i> buy?</h1>
+   <p id="call" aria-live="polite" aria-atomic="true"></p>
+   <p id="meaning">Compare the same home after selling, repaying the loan and investing the difference.</p>
+   <div class="duration">
+    <label for="years">How long will you stay? <output id="yearText" for="years">5 years</output></label>
+    <input type="range" min="1" max="30" step="1" value="5" id="years" data-key="years">
+    <div class="scale" aria-hidden="true"><span>1 year</span><span>10</span><span>20</span><span>30 years</span></div>
+    <div id="breakTeaser"></div>
+   </div>
+  </div>
+  <figure class="houses">
+   <svg class="street" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 390" fill="none" role="img" aria-labelledby="streetLabel">
+<title id="streetLabel">A blue townhouse for rent and a terracotta townhouse for sale, seen from across the street.</title>
+<defs>
+ <pattern id="brick" patternUnits="userSpaceOnUse" width="18" height="9"><path d="M0 .3H18M0 4.8H18M9 .3V4.8M0 4.8V9M18 4.8V9" fill="none" stroke="currentColor" stroke-width=".42" opacity=".32"/></pattern>
+ <pattern id="slate" patternUnits="userSpaceOnUse" width="9" height="7"><path d="M0 0L9 0M0 7L9 7M4 0L0 7" stroke="#f9f5eb" stroke-width=".7" opacity=".48"/></pattern>
+ <pattern id="lines" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M0 5L5 0" stroke="#15272e" stroke-width=".55" opacity=".38"/></pattern>
+ <g id="sash" stroke-linejoin="round">
+  <path d="M0 0H32V59H0Z" fill="#fff9e9" stroke-width="1.4"/>
+  <path class="glass" d="M4 4H28V55H4Z" stroke-width="1.2"/>
+  <path d="M16 4V55M4 23H28M4 26H28M4 13H28M4 41H28" stroke-width="1.35"/>
+  <path d="M4 4H28V8H8V54H4Z" fill="currentColor" stroke="none" opacity=".36"/>
+  <path d="M-4 -4H36V1H-4ZM-3 59H35V63H-3Z" fill="#fff9e9" stroke-width="1.25"/>
+  <path d="M1 64H30L27 67H3Z" fill="currentColor" stroke="none" opacity=".75"/>
+ </g>
+ <g id="windowset">
+  <use href="#sash" x="0"/><use href="#sash" x="54"/><use href="#sash" x="108"/>
+ </g>
+ <g id="bush" fill="currentColor" stroke="currentColor" stroke-width=".7">
+  <path d="M-13 0Q-22 -4 -16 -10Q-19 -20 -7 -17Q-6 -30 1 -26Q10 -28 10 -17Q22 -20 16 -10Q22 -7 14 0Z"/>
+  <path d="M-11 -8L-4 -14M-4 -9L2 -15M1 -18L4 -21M4 -6L10 -12M10 -5L13 -8" stroke="#fbf7ed" opacity=".75"/>
+ </g>
+ <g id="plants">
+  <use href="#bush" transform="translate(12 -1) scale(.6)"/><use href="#bush" transform="translate(30 1) scale(.49)"/>
+  <path d="M0 0H41L38 8H3ZM-1 -2H42V1H-1Z" fill="#fff9e9" stroke-width="1.3"/>
+ </g>
+ <g id="doorway" stroke-width="1.4">
+  <path d="M0 85V19a20 20 0 0 1 40 0V85Z" fill="#fff9e9"/>
+  <path d="M5 85V20a15 15 0 0 1 30 0V85Z" fill="currentColor"/>
+  <path d="M9 18a11 11 0 0 1 22 0Z" fill="#ffe6aa"/>
+  <path d="M20 6V18M12 10L20 18L28 10M5 21H35" stroke-width="1"/>
+  <path d="M10 27H17V54H10ZM23 27H30V54H23ZM10 61H17V78H10ZM23 61H30V78H23Z" stroke="#f9f5eb" stroke-width=".8"/>
+  <circle cx="31" cy="58" r="1.8" fill="#ffe6aa" stroke="none"/>
+  <path d="M-4 83H44V88H-4ZM-9 88H49V93H-9ZM-14 93H54V99H-14Z" fill="#fff9e9"/>
+ </g>
+ <g id="tree">
+  <path d="M-4 0L-1 -90M2 0L2 -102M0 -65L-23 -87M0 -76L24 -106M1 -50L19 -72" stroke="#283f3a" stroke-width="2"/>
+  <path d="M-39 -95C-51 -105 -45 -130 -30 -130C-38 -145 -21 -161 -12 -156C-11 -177 13 -174 18 -150C36 -150 34 -129 31 -128C49 -122 49 -94 33 -91C31 -73 5 -71 1 -82C-18 -67 -43 -79 -39 -95Z" fill="#c1c9a3" stroke="#2b5040" stroke-width="1.4"/>
+  <path d="M-39 -95C-51 -105 -45 -130 -30 -130C-38 -145 -21 -161 -12 -156C-11 -177 13 -174 18 -150C36 -150 34 -129 31 -128C49 -122 49 -94 33 -91C31 -73 5 -71 1 -82C-18 -67 -43 -79 -39 -95Z" fill="url(#lines)"/>
+  <path d="M0 -76L-3 -151M-2 -117L-26 -138M-1 -104L18 -134M-2 -91L-35 -111M1 -88L34 -114M-21 -103L-25 -116M20 -104L19 -114" stroke="#26483d" stroke-width="1.4" stroke-linecap="round"/>
+  <g stroke="#26483d" stroke-width="1.5"><path d="M-21 -122l5 -6m-12 9l3 -4m-14 14l4 -5m22 17l5 -6m-25 18l5 -4m16 -44l3 -4m9 -15l3 -5m6 13l4 -5m-5 20l4 -4m19 11l4 -3m-5 28l4 -5m-13 12l4 -5m-12 -21l4 -5m-35 -26l3 -3m8 5l3 -2m38 25l4 -4"/></g>
+ </g>
+ <g id="bike" stroke="#222c2d" stroke-width="1.7" stroke-linejoin="round">
+  <circle cx="0" cy="0" r="11"/><circle cx="33" cy="0" r="11"/>
+  <path d="M0 0L9 -13L16 0H0M16 0L27 -14L9 -13L7 -18H3M27 -14L33 0M27 -14L25 -20H31M5 -18H11M15 2L19 -3"/>
+ </g>
+</defs>
+<g class="orb"><circle cx="494" cy="90" r="66" fill="#f4c262"/><path d="M434 113H562M445 126H548" stroke="#faf7ef" stroke-width="2" opacity=".75"/></g>
+<g stroke="#293739" fill="none" stroke-linecap="round">
+ <path d="M41 160H140M30 168H103M560 138H631M531 148H590M194 48H260M231 55H271" opacity=".35"/>
+ <path d="M84 75q8 -2 13 5q4 -8 13 -8M113 56q6 -1 10 4q3 -7 10 -6M131 91q6 -2 10 4q3 -7 9 -6M553 52q5 -2 9 4q1 -6 8 -6" stroke-width="1.65"/>
+</g>
+<g stroke="#99a09b" stroke-width="1" opacity=".56">
+ <path d="M45 345V240H57V220H88V245H111V197H148V350M527 348V196H567V214H593V253H621V348M104 204H150M44 246H118M526 203H566M545 221H597"/>
+ <path d="M49 248h67v97H49ZM527 211H560V341H527ZM562 223H594V350H562Z" fill="url(#lines)" opacity=".55"/>
+</g>
+<path d="M7 362H651M64 370H602M213 377H453" stroke="#243134" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M56 361L134 339H555L615 361" fill="url(#lines)"/>
+<g class="facade rental" color="#204d86" stroke="currentColor">
+ <path d="M162 96V45H183V96M153 46H191V51H153Z" fill="#a9c3db" stroke-width="2"/>
+ <path d="M136 145L156 70H317L331 145Z" fill="#2d5786" stroke-width="2"/>
+ <path d="M136 145L156 70H317L331 145Z" fill="url(#slate)"/>
+ <path d="M140 143H331V355H140Z" fill="#b1cce1" stroke-width="2"/>
+ <path d="M140 143H331V355H140Z" fill="url(#brick)"/>
+ <path d="M141 145H329V155H150V343H141Z" fill="#2c557b" opacity=".55" stroke="none"/>
+ <g stroke-width="1.45" fill="#fbf9ed"><path d="M133 135H334V143H133ZM136 143H333V147H136ZM147 65H322V71H147Z"/>
+ <path d="M135 229H332V235H135ZM140 240H332M143 349H323V355H143Z"/></g>
+ <path d="M166 131V96L188 78L211 96V131ZM257 131V96L279 78L302 96V131Z" fill="#ebf0ed" stroke-width="1.6"/>
+ <path d="M162 98L188 76L214 98M253 98L279 76L305 98" stroke-width="3"/>
+ <use href="#sash" transform="translate(179 95) scale(.56)"/><use href="#sash" transform="translate(270 95) scale(.56)"/>
+ <use href="#windowset" x="166" y="161"/>
+ <use href="#plants" x="161" y="217"/><use href="#plants" x="269" y="217"/>
+ <use href="#doorway" x="161" y="256"/>
+ <use href="#sash" x="223" y="258"/><use href="#sash" x="275" y="258"/>
+ <path d="M216 322H315V329H216Z" fill="#fbf9ed"/>
+ <path d="M220 330V348M225 330V348M230 330V348M235 330V348M240 330V348M245 330V348M250 330V348M255 330V348M260 330V348M265 330V348M270 330V348M275 330V348M280 330V348M285 330V348M290 330V348M295 330V348M300 330V348M305 330V348M310 330V348" stroke-width="1.2"/>
+</g>
+<g class="facade sale" color="#97432b" stroke="currentColor">
+ <path d="M466 95V59H488V95M462 54H492V60H462Z" fill="#dfa184" stroke-width="1.8"/>
+ <path d="M330 111H517V354H330Z" fill="#eba789" stroke-width="2"/>
+ <path d="M330 111H517V354H330Z" fill="url(#brick)"/>
+ <path d="M330 116H517V133H344V348H330Z" fill="#8e3222" opacity=".36" stroke="none"/>
+ <g fill="#ffebd4" stroke-width="1.5">
+  <path d="M323 97H524V105H323ZM325 105H522V112H325ZM329 118H518V122H329ZM330 229H519V235H330Z"/>
+  <path d="M331 80H516V95H331ZM335 76H512V80H335ZM329 350H518V355H329Z"/>
+  <path d="M340 82H352V93H340ZM362 82H374V93H362ZM384 82H396V93H384ZM406 82H418V93H406ZM428 82H440V93H428ZM450 82H462V93H450ZM472 82H484V93H472ZM494 82H506V93H494Z"/>
+ </g>
+ <path d="M334 114H514" stroke-dasharray="4 6" stroke-width="4"/>
+ <use href="#windowset" transform="translate(353 145) scale(1 1.14)"/>
+ <path d="M346 143q22 -28 45 0M400 143q22 -28 45 0M454 143q22 -28 45 0" stroke-width="3"/>
+ <path d="M348 206H498M348 224H498M348 211H498M348 206V224H498V206" stroke-width="1.5"/>
+ <path d="M352 217H496" stroke-width="12" stroke-dasharray="1.4 5"/>
+ <use href="#doorway" x="458" y="256"/>
+ <path d="M345 267L367 251H418L442 267V346H345Z" fill="#fae2c7" stroke-width="1.6"/>
+ <path d="M345 267H442L421 278H366ZM345 335H441M362 277V335M425 277V335" stroke-width="1.35"/>
+ <use href="#sash" transform="translate(349 275) skewY(23) scale(.405 .89)"/>
+ <use href="#sash" transform="translate(371 283) scale(.62 .77)"/><use href="#sash" transform="translate(396 283) scale(.62 .77)"/>
+ <use href="#sash" transform="translate(425 281) skewY(-23) scale(.405 .89)"/>
+ <use href="#plants" x="373" y="332"/>
+</g>
+<g stroke="#243134" stroke-width="2">
+ <path d="M330 128V355M129 355H529M129 359H529M129 353V315M529 353V315"/>
+ <path d="M67 329H141M520 329H614M68 344H142M519 344H614"/>
+ <path d="M67 336H141M520 336H614" stroke-dasharray="1.4 6" stroke-width="39"/>
+</g>
+<use href="#tree" transform="translate(92 357) scale(.96)"/>
+<use href="#tree" transform="translate(571 358) scale(1.14)"/>
+<g color="#3a5747"><use href="#bush" x="134" y="357"/><use href="#bush" x="524" y="357"/><use href="#bush" transform="translate(553 357) scale(.65)"/></g>
+<use href="#bike" x="244" y="347"/>
+<g stroke="#223336" stroke-width="2" fill="#fffdf4">
+ <path d="M112 361V286M104 291H164M539 361V286M547 291H487"/>
+ <path d="M122 297V291M154 297V291M497 291V297M529 291V297" stroke-width="1.3"/>
+ <path d="M116 297H161V316H116ZM490 297H535V316H490Z" stroke-width="1.4"/>
+</g>
+<g font-family="Arial, sans-serif" font-weight="bold" font-size="9.5" text-anchor="middle" letter-spacing=".8">
+ <text x="139" y="310" fill="#214f89">RENT</text><text x="513" y="310" fill="#973d23">BUY</text>
+</g>
+</svg>
+   <figcaption><div class="rental"><span>Rent &amp; invest</span><strong id="rentEnd"></strong></div><div class="sale"><span>Buy &amp; sell</span><strong id="buyEnd"></strong></div></figcaption>
+   <p class="caption" id="caption"></p>
+  </figure>
+ </section>
+ <p id="warning" class="warning" hidden></p>
+ <section id="calculator" aria-labelledby="calctitle">
+  <div class="line sectionHeading"><h2 id="calctitle">Run your numbers</h2>
+   <div class="tools"><label class="currency">Currency <select id="currency" data-key="currency" aria-label="Display currency"></select></label><button id="reset" class="text">Reset example</button></div>
+  </div>
+  <div class="grid primary" id="keys"></div>
+  <div class="line below">
+   <button id="edit" class="outline" aria-expanded="false" aria-controls="extra">All assumptions <span aria-hidden="true">+</span></button>
+   <div class="tools"><button class="text" id="save">Save inputs</button><button class="text" id="open">Load inputs</button><input type="file" id="choose" accept=".json,application/json" hidden></div>
+  </div>
+  <div id="extra" hidden></div>
+  <p class="privacy"><svg width="14" height="15" aria-hidden="true" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 0 1 8 0V8M8 11v3"/></svg> Calculations stay in this tab. Save your inputs to keep them after you close it.</p>
+ </section>
+ <section id="timeline" class="section">
+  <div class="sectionHeading line"><h2>When does buying pay off?</h2><button class="text" id="csv">Monthly figures ↓</button></div>
+  <p id="timelineText" class="subhead"></p>
+  <div class="chartFrame">
+   <div class="line chartKey"><span id="chartUnit">Buying minus renting, at sale</span><div><span class="key buyText">Buy ahead</span> <span class="key rentText">Rent ahead</span></div></div>
+   <div id="chart"></div>
+   <label class="chartControl" for="scrub"><input id="scrub" aria-label="Years until sale, chart selection" type="range" min="1" max="30" value="5"><output id="chartOutput" for="scrub"></output></label>
+  </div>
+  <div class="tiles" id="thresholds"></div>
+ </section>
+ <section id="cash" class="section">
+  <h2>Can you carry the cost?</h2>
+  <p class="subhead" id="feasibility"></p>
+  <div class="ledgers" id="ledger"></div>
+  <details class="drawer"><summary>See the exit calculation</summary><div id="exitMath"></div></details>
+ </section>
+ <section class="section" id="waiting">
+  <h2>What if you wait?</h2>
+  <p class="subhead" id="waitText"></p>
+  <div class="scroll" tabindex="0" aria-label="Net values for staying, renting, buying and waiting" id="waitTable"></div>
+  <p id="waitNote" class="caption"></p>
+ </section>
+ <section class="section" id="stress">
+  <h2>Change one assumption</h2>
+  <p class="subhead">Each row starts from the current inputs. Try a change, then undo it to return to your starting point.</p>
+  <div class="scroll" id="stressTable" tabindex="0" aria-label="Stress tests"></div>
+  <div id="undo" hidden><button id="undoButton" class="outline">Undo last change</button></div>
+ </section>
+ <section class="section method" id="method">
+  <div><div class="eyebrow">Model notes</div><h2>What counts?</h2>
+  <p>This is a scenario calculator. Local taxes, loan approval and future prices need independent checks.</p>
+  <a class="text" href="https://github.com/jtcorthorn/rent-or-buy" target="_blank" rel="noreferrer">Read the source on GitHub ↗</a></div>
+  <div class="notes">
+   <details open><summary>Where does the down payment go?</summary><p>Each path starts with the same cash. The buyer pays the down payment, closing costs and initial work. The renter pays a deposit and a one-time fee. The deposit is returned in full at exit. Staying assumes no new move or deposit.</p><p>At each month-end, any housing budget left over goes into investments. A shortfall draws down the balance. Figures are nominal. Negative balances compound at the same assumed return and represent a funding gap. You would need to resolve that gap before using the result.</p></details>
+   <details><summary>How does the mortgage work?</summary><p>The annual quoted mortgage rate is divided by 12. A level payment includes principal and interest. Equal principal repays a fixed share of the original loan every month. An optional rate change recalculates the remaining payments once. Only the outstanding balance is deducted at sale.</p></details>
+   <details><summary>How is the comparison calculated?</summary><p>The buyer sells at the modeled price, less any sale discount, selling fees, simplified tax on positive gains and outstanding debt. We add the proceeds to invested cash. The rental path ends with invested cash plus the returned deposit. The difference is the buyer’s advantage after exit.</p><p>Comparable rent isolates the cost of owning the same home. Staying in a cheaper home answers a different question. A delayed buyer stays put until closing. Each option ends in the same month.</p></details>
+   <details><summary>Which rates and taxes apply?</summary><p>Investment returns and property appreciation compound monthly at effective annual rates. Rent and operating costs step up on each anniversary of the starting date. Property tax and maintenance start as percentages of purchase price. Insurance and dues use monthly amounts. All operating costs rise with inflation.</p><p>The optional gain tax applies to the positive amount left after sale fees and original purchase price. Change the inputs to fit your estimates. Local deductions, transaction rules, financing eligibility, transfer restrictions, currency conversions and tax relief are outside the model.</p></details>
+   <details><summary>How should I read break-even?</summary><p>The chart tracks the difference if you sold in each month, for up to 30 years. The first crossing can reverse. The price threshold holds rent and all other assumptions fixed. The growth threshold holds price fixed. Both solve for equal net value at the selected exit date. They ignore credit eligibility, liquidity and personal preferences.</p></details>
+   <details><summary>How do I take it offline?</summary><p>Download the HTML file, then open it in a current browser. The download starts with the fictional example. “Save inputs” creates a separate JSON file with your numbers. Use “Load inputs” to reopen it. Anyone who can access your input file can read its contents. There is no account, analytics or remote storage.</p></details>
+  </div>
+ </section>
+</main>
+<footer><div class="shell line"><span>Rent or Buy · 1.0.0</span><a href="https://jtcorthorn.github.io/" target="_blank" rel="noreferrer">More tools by JT Corthorn ↗</a><a href="#top">Back to top ↑</a></div></footer>
+<p id="notice" role="status" hidden></p>
+<script>/* Rent or Buy | Deterministic, currency-agnostic monthly cash flows.
+ * All quoted annual rates are percentages. Mortgage rates are nominal.
+ * Other annual rates are effective. Period zero is today, cash flows end each month.
+ */
+'use strict';
+const Housing = (() => {
+  const defaults = Object.freeze({
+    currency:'USD', price:480000, rent:2320, stayRent:2060, years:5,
+    down:20, rate:5.75, term:30, capital:156000, reserve:24000, budget:3850,
+    growth:3.25, preGrowth:1, returns:4.75, rentGrowth:3.25, inflation:2.5,
+    buyFees:2.5, initialWorks:4500, sellFees:5.5, gainTax:0, resaleDiscount:0,
+    propertyTax:0.95, repairs:0.8, insurance:115, dues:85, renterInsurance:20,
+    deposit:1, leaseFees:300, rentCredit:0, ownCredit:0, creditMonths:0,
+    reset:0, resetYear:5, amortization:'level'
+  });
+  const currencies = ['USD','EUR','GBP','CAD','AUD','NZD','CHF','SGD','CNY','HKD','JPY','KRW','INR','AED','BRL','CLP','MXN','ZAR','SEK','NOK','DKK','PLN','TWD','THB','ILS','CZK','COP','IDR','PHP','MYR','VND','TRY','SAR','Other'];
+  const ranges = {
+    price:[1,1e12],rent:[0,1e10],stayRent:[0,1e10],years:[1,30,1],down:[0,100],rate:[0,40],term:[1,50,1],
+    capital:[0,1e12],reserve:[0,1e12],budget:[0,1e10],growth:[-30,40],preGrowth:[-50,50],returns:[-20,40],
+    rentGrowth:[-25,40],inflation:[-20,40],buyFees:[0,50],initialWorks:[0,1e11],sellFees:[0,50],gainTax:[0,100],
+    resaleDiscount:[0,90],propertyTax:[0,20],repairs:[0,20],insurance:[0,1e9],dues:[0,1e9],renterInsurance:[0,1e9],
+    deposit:[0,24],leaseFees:[0,1e10],rentCredit:[0,1e10],ownCredit:[0,1e10],creditMonths:[0,360,1],
+    reset:[-40,40],resetYear:[1,49,1]
+  };
+  const choices={currency:currencies,amortization:['level','equal']};
+  function validate(input={}){
+    if(input===null||Array.isArray(input)||typeof input!=='object')throw Error('Provide one JSON object.');
+    const data={...defaults};
+    for(const [key,value] of Object.entries(input)){
+      if(!Object.hasOwn(defaults,key))throw Error('Unknown input: '+key);
+      if(Object.hasOwn(choices,key)){
+        if(!choices[key].includes(value))throw Error('Unsupported '+key+'.');
+      }else{
+        let [min,max,integer]=ranges[key];
+        if(!Number.isFinite(value)||value<min||value>max||(integer&&!Number.isInteger(value)))
+          throw Error(key+' must be '+(integer?'a whole number ':'')+'between '+min+' and '+max+'.');
+      }
+      data[key]=value;
+    }
+    if(data.rate+data.reset<0||data.rate+data.reset>60)throw Error('After the rate change, the mortgage rate must be between 0 and 60%.');
+    if(data.reset!==0&&data.resetYear>=data.term)throw Error('Set the rate change before the final year of the loan or use a zero change.');
+    return data;
+  }
+  function payment(principal,rate,months){
+    if(principal===0||months===0)return 0;
+    const i=rate/1200;
+    return i===0?principal/months:principal*i/(-Math.expm1(-months*Math.log1p(i)));
+  }
+  function loan(data,amount){
+    const n=data.term*12;
+    let balance=amount,rate=data.rate,instalment=payment(balance,rate,n);
+    return function next(j){
+      if(j>n||amount<=0)return {paid:0,interest:0,principal:0,balance:0};
+      if(j===data.resetYear*12+1&&data.reset!==0){
+        rate+=data.reset;instalment=payment(balance,rate,n-j+1);
+      }
+      let interest=balance*rate/1200;
+      let principal=j===n?balance:Math.min(balance,data.amortization==='equal'?amount/n:instalment-interest);
+      balance=Math.max(0,balance-principal);
+      return {paid:principal+interest,interest,principal,balance};
+    };
+  }
+  function liquidation(s,price,months,balance){
+    let sold=price*(1+s.growth/100)**(months/12)*(1-s.resaleDiscount/100);
+    const saleFees=sold*s.sellFees/100;
+    const gainTax=Math.max(0,sold-saleFees-price)*s.gainTax/100;
+    return {sold,saleFees,gainTax,proceeds:sold-saleFees-gainTax-balance};
+  }
+  /* Waiters stay at today's address, then buy at the end of the selected month.
+   * The same-home rental moves today. No path changes the common exit date. */
+  function project(s,delay=0,length=s.years*12,trace=false){
+    if(!Number.isInteger(delay)||delay<0||delay>=length)throw Error('Buy before the comparison ends.');
+    const price=s.price*(1+s.preGrowth/100)**(delay/12);
+    const down=price*s.down/100,fees=price*s.buyFees/100;
+    const closing=down+fees+s.initialWorks,borrowed=price-down,step=loan(s,borrowed);
+    const deposit=s.rent*s.deposit,k=(1+s.returns/100)**(1/12);
+    let own=s.capital,rent=s.capital-deposit-s.leaseFees,stay=s.capital;
+    let interestPaid=0,principalPaid=0,operatingPaid=0,creditReceived=0;
+    let freeAtClose=0,minOwn=Infinity,minRent=rent,minStay=stay,firstDeficit=null;
+    let first=null,peak=0,last=null,rows=[];
+    let balance=borrowed,firstRental=0;
+    for(let t=0;t<=length;t++){
+      let j=t-delay;
+      let pay={paid:0,interest:0,principal:0,balance:0},op=0,ownerSpend=0,renterSpend=0,staySpend=0;
+      let ownerCredit=0,renterCredit=0;
+      if(t>0){
+        const growth=(1+s.rentGrowth/100)**Math.floor((t-1)/12),infl=(1+s.inflation/100)**Math.floor((t-1)/12);
+        const active=t<=s.creditMonths;
+        renterCredit=active?Math.min(s.rent*growth,s.rentCredit):0;
+        renterSpend=s.rent*growth+s.renterInsurance*infl-renterCredit;
+        staySpend=s.stayRent*growth+s.renterInsurance*infl-(active?Math.min(s.stayRent*growth,s.rentCredit):0);
+        if(t===1)firstRental=renterSpend;
+        if(j>0){
+          pay=step(j);balance=pay.balance;
+          op=(price*(s.propertyTax+s.repairs)/1200+s.insurance+s.dues)*infl;
+          ownerCredit=active?Math.min(s.ownCredit,pay.paid+op):0;
+          ownerSpend=pay.paid+op-ownerCredit;
+          if(j===1)first={...pay,operating:op,total:ownerSpend,credit:ownerCredit,gross:pay.paid+op};
+          peak=Math.max(peak,ownerSpend);
+          interestPaid+=pay.interest;principalPaid+=pay.principal;operatingPaid+=op;creditReceived+=ownerCredit;
+        }else ownerSpend=staySpend;
+        own=own*k+s.budget-ownerSpend;
+        rent=rent*k+s.budget-renterSpend;
+        stay=stay*k+s.budget-staySpend;
+      }
+      if(j===0){own-=closing;freeAtClose=own}
+      minOwn=Math.min(minOwn,own);minRent=Math.min(minRent,rent);minStay=Math.min(minStay,stay);
+      if(firstDeficit===null&&own<-.005)firstDeficit=t;
+      if(!trace&&t!==length)continue;
+      const exit=j>=0?liquidation(s,price,j,balance):{sold:0,saleFees:0,gainTax:0,proceeds:0};
+      const ownEnd=own+exit.proceeds,rentEnd=rent+deposit;
+      last={month:t,ownerSpend,renterSpend,staySpend,ownCash:own,rentCash:rent,stayCash:stay,
+        payment:pay.paid,interest:pay.interest,principal:pay.principal,balance:j>=0?balance:0,operating:op,
+        ownerCredit,renterCredit,closing:j===0?closing:0,rentEntry:t===0?deposit+s.leaseFees:0,
+        ...exit,own:ownEnd,rent:rentEnd,stay,difference:ownEnd-rentEnd,vsStay:ownEnd-stay};
+      if(trace)rows.push(last);
+    }
+    return {delay,length,price,down,fees,closing,borrowed,deposit,first,firstRental,freeAtClose,peak,firstDeficit,
+      minOwn,minRent,minStay,reserveGap:Math.max(0,s.reserve-freeAtClose),shortfall:Math.max(0,-freeAtClose),
+      meetsReserve:minOwn>=s.reserve-.005,withinBudget:peak<=s.budget+.005,creditReceived,
+      interestPaid,principalPaid,operatingPaid,last,presentDifference:last.difference/k**length,rows};
+  }
+  function run(input,delay=0){
+    const s=validate(input);return project(s,delay,s.years*12,true);
+  }
+  function solve(s){
+    /* Only quote a price ceiling when a lower price helps throughout the bracket.
+       Change the price but keep the exact rental alternative and all other inputs. */
+    const diff=(key,x)=>project({...s,[key]:x}).last.difference;
+    let top=Math.min(1e12,s.price*2),low=1;
+    let parity=null,priceStatus='below',required=null,growthStatus='above';
+    const flat=[low,s.price,top,1e12].every(p=>Math.abs(diff('price',p))<.005);
+    if(flat)priceStatus='flat';
+    else if(diff('price',low)>=0){
+      while(top<1e12&&diff('price',top)>0)top=Math.min(1e12,top*2);
+      if(diff('price',top)<=0){
+        for(let i=0;i<60;i++){let mid=(low+top)/2;if(diff('price',mid)>=0)low=mid;else top=mid}
+        parity=low;priceStatus='inside';
+      }else priceStatus='above';
+    }else if(diff('price',s.price)>=0||diff('price',1e12)>=0)priceStatus='reverse';
+    low=-30;top=40;
+    if(diff('growth',low)>=0)growthStatus='below';
+    else if(diff('growth',top)>=0){
+      for(let i=0;i<40;i++){let mid=(low+top)/2;if(diff('growth',mid)>=0)top=mid;else low=mid}
+      required=top;growthStatus='inside';
+    }
+    return {parity,priceStatus,required,growthStatus};
+  }
+  function compare(input={}){
+    const s=validate(input),result=project(s,0,s.years*12,true);
+    const path=project(s,0,360,true).rows;
+    const crossing=path.find(x=>x.month>0&&x.difference>=-.005)?.month??null;
+    const reversal=crossing==null?null:path.find(x=>x.month>crossing&&x.difference<-.005)?.month??null;
+    const waits=[0,6,12,18,24].filter(t=>t<s.years*12).map(t=>project(s,t));
+    const shocks=[
+      ['No price growth',{growth:0}],['Sale price 10% lower',{resaleDiscount:100*(1-(1-s.resaleDiscount/100)*.9)}],
+      ['Fixed rate +1.5 points',{rate:Math.min(40,s.rate+1.5),reset:0}],['Higher repair costs',{repairs:Math.min(20,s.repairs+1)}],
+      ['Move in two years',{years:2}],['No housing credits',{rentCredit:0,ownCredit:0}]];
+    const tests=shocks.map(([title,patch])=>({title,patch,result:project({...s,...patch})}));
+    return {s,result,path,crossing,reversal,waits,tests,...solve(s)};
+  }
+  return Object.freeze({defaults,validate,choices,ranges,payment,compare,run});
+})();
+if(typeof module!=='undefined'&&module.exports){
+  module.exports=Housing;
+  if(require.main===module){
+    try{
+      const input=process.argv[2]?JSON.parse(require('node:fs').readFileSync(process.argv[2],'utf8')):{};
+      const {s,result:r,crossing,parity,required}=Housing.compare(input);
+      const money=v=>Math.round(v).toLocaleString('en-US');
+      console.log('Rent or Buy | '+s.currency+' | '+s.years+' years');
+      console.log('Cash at closing: '+money(r.closing)+' | First month owning: '+money(r.first.total));
+      console.log('Rent: '+money(r.last.rent)+' | Buy: '+money(r.last.own)+' | Stay: '+money(r.last.stay));
+      console.log('Buy minus rent: '+money(r.last.difference));
+      console.log('First month at or above rent: '+(crossing??'none within 30 years'));
+      console.log('Break-even price: '+(parity===null?'outside range':money(parity))+' | Annual price growth needed: '+(required===null?'outside range':required.toFixed(2)+'%'));
+      if(!r.meetsReserve||!r.withinBudget)console.log('Check liquidity and monthly costs before relying on this comparison.');
+    }catch(error){console.error('Input error: '+error.message);process.exitCode=1}
+  }
+}</script>
+<script>'use strict';
+(()=>{
+ // Capture the original example before creating controls. An HTML download never includes the user's inputs.
+ const cleanHTML='<!doctype html>\n'+document.documentElement.outerHTML;
+ const el=id=>document.getElementById(id);
+ const keys=[
+  ['price','Purchase price','$'],['rent','Comparable rent','$','Monthly rent for this home.'],
+  ['down','Down payment','%','Share of the purchase price.'],['rate','Mortgage rate','%','Quoted annual interest rate.']
+ ];
+ const groups=[
+  ['Cash and your current home',[
+   ['stayRent','Current rent','$','What you pay today, per month.'],['capital','Available savings','$','Cash and investments, including the reserve.'],
+   ['reserve','Protected reserve','$','Minimum cash left after housing costs.'],['budget','Monthly budget','$','Available each month for housing and saving.']
+  ]],
+  ['Loan terms',[
+   ['term','Mortgage term','yr','Full loan duration.'],['amortization','Repayment method','option','Equal principal starts with a larger payment.'],
+   ['reset','Rate change','pp','One change in percentage points. Set to 0 for fixed.'],['resetYear','After year','yr','First year at the new rate is the following year.']
+  ]],
+  ['Upfront and sale costs',[
+   ['buyFees','Closing costs','%','Transfer taxes and other fees, as a share of price.'],['initialWorks','Initial work','$','One-time repairs, furnishing and moving.'],
+   ['sellFees','Selling costs','%','Share of sale price, including fees and taxes.'],['gainTax','Tax on net gain','%','Optional simplified rate on a positive gain.'],
+   ['resaleDiscount','Sale discount','%','One-time reduction at exit, before fees.'],['deposit','Rental deposit','mo','Months of comparable rent returned at exit.'],
+   ['leaseFees','Rental setup','$','One-time moving and lease fees.']
+  ]],
+  ['Recurring costs',[
+   ['propertyTax','Property tax','%','Yearly share of original purchase price.'],['repairs','Maintenance','%','Annual repair budget as a share of price.'],
+   ['insurance','Home insurance','$','Per month. Include mortgage insurance if needed.'],['dues','Building fees','$','Monthly dues, service charges or ground rent.'],
+   ['renterInsurance','Renter insurance','$','Monthly cost in both rental options.']
+  ]],
+  ['Changes over time',[
+   ['growth','Home appreciation','%','Annual change after purchase.'],['preGrowth','Price while waiting','%','Annual change before a delayed purchase.'],
+   ['returns','Investment return','%','Annual return after tax and fees.'],['rentGrowth','Rent growth','%','Annual change for both rental options.'],
+   ['inflation','Cost inflation','%','Annual change for other ongoing costs.']
+  ]],
+  ['Optional housing support',[
+   ['rentCredit','Renter credit','$','Net monthly support, capped at rent.'],['ownCredit','Owner credit','$','Net support up to monthly ownership costs.'],
+   ['creditMonths','Support period','mo','From today, including any wait. Use 0 to switch off.']
+  ]]
+ ];
+ let values={...Housing.defaults},view,undo=null,timer,numberFormat,abbreviate;
+ function notify(text){
+  clearTimeout(timer);el('notice').textContent=text;el('notice').hidden=false;
+  timer=setTimeout(()=>{el('notice').hidden=true},3900);
+ }
+ const num=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+ const cash=x=>numberFormat.format(Math.abs(x)<.5?0:x);
+ const pct=n=>num(n,2)+'%';
+ const signed=x=>(x>=.5?'+':'')+cash(x);
+ const tone=x=>Math.abs(x)<.5?'':x>0?'buyText':'rentText';
+ const duration=months=>[Math.floor(months/12)?Math.floor(months/12)+' year'+(months>=24?'s':''):'',months%12?(months%12)+' month'+(months%12>1?'s':''):''].filter(Boolean).join(', ');
+ const currencySign=()=>values.currency==='Other'?'¤':numberFormat.formatToParts(1).find(t=>t.type==='currency').value;
+ function setFormat(){
+  numberFormat=new Intl.NumberFormat('en-US',values.currency==='Other'?{maximumFractionDigits:0}:{style:'currency',currency:values.currency,currencyDisplay:'narrowSymbol',maximumFractionDigits:0,minimumFractionDigits:0});
+  abbreviate=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
+ }
+ function field([key,label,unit,note]){
+  const id='v-'+key;
+  const help=note?`<small id="hint-${key}">${note}</small>`:'';
+  const attr=`id="${id}" data-key="${key}" aria-label="${label}${unit==='%'?', percent':unit==='pp'?', percentage points':''}" ${note?'aria-describedby="hint-'+key+'"':''}`;
+  let control;
+  if(unit==='option'){
+   control=`<select ${attr}><option value="level">Level payment</option><option value="equal">Equal principal</option></select>`;
+  }else{
+   const [min,max,whole]=Housing.ranges[key];
+   control=`<div class="box">${unit==='$'?'<span class="unit" aria-hidden="true"></span>':''}<input type="number" step="${whole?1:'any'}" min="${min}" max="${max}" inputmode="decimal" ${attr}>${unit==='$'?'':'<span aria-hidden="true">'+unit+'</span>'}</div>`;
+  }
+  return `<div class="field"><span><label for="${id}">${label}</label></span>${control}${help}</div>`;
+ }
+ el('keys').innerHTML=keys.map(field).join('');
+ el('extra').innerHTML=groups.map(([title,fields])=>`<fieldset><legend>${title}</legend><div class="grid">${fields.map(field).join('')}</div></fieldset>`).join('');
+ el('currency').innerHTML=Housing.choices.currency.map(v=>`<option value="${v}">${v}</option>`).join('');
+ const controls=[...document.querySelectorAll('[data-key]')];
+ function fill(){
+  for(const c of controls){c.value=values[c.dataset.key];c.removeAttribute('aria-invalid')}
+ }
+ function error(message){
+  el('feedback').hidden=!message;el('feedback').textContent=message||'';
+  for(let k of ['save','csv','scrub','years'])el(k).disabled=!!message;
+  document.querySelectorAll('[data-shock]').forEach(b=>b.disabled=!!message);
+ }
+ function collect(){
+  const next={};let issue='';
+  for(const c of controls){
+   let key=c.dataset.key;
+   if(c.tagName==='SELECT'){next[key]=c.value;continue}
+   let n=c.valueAsNumber,[lo,hi,whole]=Housing.ranges[key];
+   let bad=!Number.isFinite(n)||n<lo||n>hi||(whole&&!Number.isInteger(n));
+   c.setAttribute('aria-invalid',bad?'true':'false');
+   if(bad&&!issue)issue=c.getAttribute('aria-label')+' needs '+(whole?'a whole number':'a value')+' between '+num(lo)+' and '+num(hi)+'.';
+   next[key]=n;
+  }
+  if(!issue){try{values=Housing.validate(next)}catch(e){issue=e.message}}
+  if(issue){error(issue+' Results still show the last valid inputs.');return}
+  error('');undo=null;render();
+ }
+ function replace(next){
+  values=Housing.validate(next);fill();error('');render();
+ }
+ function save(blob,name){
+  let a=document.createElement('a'),url=URL.createObjectURL(blob);
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ function setYear(n){
+  if(!el('feedback').hidden)return;
+  el('years').value=n;collect();
+ }
+ function header(){
+  const {s,result:r,crossing,reversal}=view,z=r.last,diff=z.difference;
+  const changed=Object.keys(s).some(k=>s[k]!==Housing.defaults[k]);
+  el('state').textContent=(changed?'Custom scenario':'Fictional example')+' · '+(s.currency==='Other'?'currency units':s.currency);
+  el('yearText').textContent=duration(s.years*12);
+  const sign=currencySign();document.querySelectorAll('.unit').forEach(u=>u.textContent=sign);
+  for(const name of ['years','scrub']){
+   let range=el(name);
+   range.value=s.years;range.style.setProperty('--pos',((s.years-1)/29*100)+'%');
+   range.setAttribute('aria-valuetext',duration(s.years*12));
+  }
+  el('call').innerHTML=Math.abs(diff)<.5?`Renting and buying are level after ${duration(r.length)}.`:
+   `<strong class="${tone(diff)}">${diff>0?'Buying':'Renting'}</strong> leaves you <strong class="${tone(diff)}">${cash(Math.abs(diff))} more</strong> after ${duration(r.length)}.`;
+  el('rentEnd').textContent=cash(z.rent);el('buyEnd').textContent=cash(z.own);
+  el('caption').textContent='Net value at the end of year '+s.years+' · '+s.currency;
+  document.querySelector('.houses').dataset.winner=Math.abs(diff)<.5?'even':diff>0?'buy':'rent';
+  document.querySelector('.orb').style.transform='translate('+(-7.25*(s.years-5))+'px,'+(Math.abs(s.years-16)*2.25-24.75)+'px)';
+  el('breakTeaser').innerHTML=crossing===null?'<a class="text" href="#timeline">Renting leads for all 30 years ↓</a>':
+    `Buying ${crossing===1?'is level or ahead from':'first catches up at'} <a href="#timeline" class="text">${duration(crossing)} ↓</a>${reversal?' · Lead changes again':''}`;
+  const flags=[];
+  if(r.shortfall>.005)flags.push('Buying requires '+cash(r.shortfall)+' more cash at closing.');
+  else if(r.minOwn<-.005)flags.push('Buying runs out of cash in month '+r.firstDeficit+'.');
+  else if(!r.meetsReserve)flags.push('Buying dips '+cash(s.reserve-r.minOwn)+' below your reserve.');
+  if(!r.withinBudget)flags.push('Peak ownership costs exceed the monthly budget by '+cash(r.peak-s.budget)+'.');
+  if(r.minRent<s.reserve-.005)flags.push('Renting '+(r.minRent<-.005?'runs out of cash.':'uses some of your reserve.'));
+  if(r.minStay<s.reserve-.005)flags.push('Staying dips below the reserve.');
+  el('warning').hidden=!flags.length;el('warning').textContent=flags.join(' ');
+  el('feasibility').textContent=flags.length?flags.join(' '):'Both main paths keep your '+cash(s.reserve)+' reserve intact. Ownership costs stay within the '+cash(s.budget)+' monthly budget for the selected period.';
+ }
+ function chart(){
+  const {s,path,crossing,result:r}=view;
+  const box=el('chart'),w=Math.max(245,Math.round(box.getBoundingClientRect().width)),small=w<580;
+  const h=small?235:310,L=small?48:65,R=small?12:27,T=28,B=35;
+  let end=Math.min(30,Math.max(10,Math.ceil((s.years+2)/5)*5,Math.min(15,Math.ceil((crossing||0)/60)*5)));
+  const rows=path.slice(0,end*12+1);
+  const lo=Math.min(0,...rows.map(q=>q.difference)),hi=Math.max(0,...rows.map(q=>q.difference));
+  const step0=Math.max(1,(hi-lo)/4.1),power=10**Math.floor(Math.log10(step0));
+  const step=[1,2,2.5,5,10].map(n=>n*power).find(v=>v>=step0)||step0;
+  let yMin=Math.floor(lo/step)*step,yMax=Math.ceil(hi/step)*step;
+  if(yMin===yMax){yMin=-1;yMax=1}
+  const x=month=>L+month/(end*12)*(w-L-R),y=n=>T+(1-(n-yMin)/(yMax-yMin))*(h-T-B);
+  const y0=y(0),xEnd=w-R,txt=(xx,yy,label,anchor='middle',color='#536061')=>`<text x="${xx}" y="${yy}" text-anchor="${anchor}" fill="${color}">${label}</text>`;
+  let lines='',ticks='';
+  for(let i=0;i<=Math.round((yMax-yMin)/step);i++){
+   const val=yMin+i*step,yy=y(val);
+   lines+=`<path d="M${L} ${yy}H${xEnd}" stroke="${Math.abs(val)<1e-5?'#25363a':'#e4e2d9'}" stroke-width="${Math.abs(val)<1e-5?1.35:1}"/>`+txt(L-8,yy+4,abbreviate.format(val).replace('-','−'),'end');
+  }
+  let by=small?(end===10?2:5):(end>15?5:end===10?1:3);
+  for(let year=0;year<=end;year+=by)ticks+=txt(x(year*12),h-9,year===0?'Now':year===end?year+'y':year);
+  const line=rows.map((q,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(q.difference).toFixed(2)).join('');
+  const area=line+'L'+xEnd+' '+y0+'H'+L+'Z';
+  const section=(key,color,start,stop)=>`<clipPath id="${key}"><rect x="0" y="${start}" width="${w}" height="${stop-start}"/></clipPath><g clip-path="url(#${key})"><path d="${area}" fill="${color}" opacity=".11"/><path d="${line}" fill="none" stroke="${color}" stroke-linejoin="round" stroke-width="3"/></g>`;
+  const x1=x(r.length),y1=y(r.last.difference);
+  const dot=(xx,yy,color)=>`<circle cx="${xx}" cy="${yy}" r="5.5" stroke="#fffef9" stroke-width="2" fill="${color}"/>`;
+  const marker=crossing&&crossing<=end*12?dot(x(crossing),y0,'#1f2b2e'):'';
+  const description='Year '+s.years+'. Buying minus renting is '+signed(r.last.difference)+' '+s.currency+'. '+(crossing?'First break-even at month '+crossing+'.':'Renting leads through year 30.');
+  box.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${description}" font-size="${small?11:12}" font-family="Consolas, monospace">${lines}${ticks}${section('positive','#a93f23',0,y0)}${section('negative','#234f89',y0,h)}${marker}<path d="M${x1} ${T-8}V${h-B}" stroke="#25363a" stroke-dasharray="4 4"/>${txt(x1,12,'Y'+s.years,'middle','#1f2b2e')}${dot(x1,y1,r.last.difference>=0?'#a93f23':'#234f89')}</svg>`;
+  el('chartOutput').textContent='Year '+s.years+' · '+signed(r.last.difference);
+  el('chartOutput').className=tone(r.last.difference);
+  el('chartUnit').textContent='Buy minus rent · '+s.currency;
+ }
+ function results(){
+  const {s,result:r,crossing,reversal,parity,priceStatus,required,growthStatus,waits,tests}=view,d=r.last;
+  const metric=(title,value,help)=>`<div class="metric"><span>${title}</span><b>${value}</b><p>${help}</p></div>`;
+  el('timelineText').textContent=(crossing?'Buying first matches or beats renting in month '+crossing+' ('+duration(crossing)+').':'Renting stays ahead for all 30 years.')+
+    (reversal?' Renting moves ahead again in month '+reversal+'.':'')+' The line shows the difference after selling in each month. Move the slider to change your exit year.';
+  el('thresholds').innerHTML=metric('Break-even price',parity===null?(priceStatus==='flat'?'Any price':'Outside range'):cash(parity),parity===null?
+   (priceStatus==='flat'?'Prices across the search range give the same outcome to the nearest cent.':priceStatus==='reverse'?'A lower price does not consistently favor buying here.':priceStatus==='above'?'Buying stays competitive up to the search limit.':'No price in the search range ties renting.'):'At the same rent, with all other assumptions fixed.')+
+   metric('Growth needed',required===null?(growthStatus==='below'?'≤ −30%':'> 40%'):pct(required),'Annual price change needed to tie renting after '+duration(r.length)+'.')+
+   metric('In today’s money',signed(r.presentDifference),'Buying minus renting, discounted at your '+pct(s.returns)+' investment return.');
+  const ledger=(title,rows,note='')=>`<div class="ledger"><h3>${title}</h3><dl>${rows.map(([name,val,total])=>`<div class="${total?'total':''}"><dt>${name}</dt><dd>${cash(val)}</dd></div>`).join('')}</dl>${note?'<p class="note">'+note+'</p>':''}</div>`;
+  el('ledger').innerHTML=ledger('At closing',[
+     ['Down payment',r.down],['Taxes and fees',r.fees],['Initial work',s.initialWorks],['Cash required',r.closing,true],
+     ['Cash left',r.freeAtClose],['Target reserve',s.reserve],['Cash above reserve',r.freeAtClose-s.reserve,true]],
+     'A new lease needs '+cash(r.deposit+s.leaseFees)+' upfront, including a refundable deposit of '+cash(r.deposit)+'.')+
+   ledger('In the first month',[
+    ['Principal',r.first.principal],['Interest',r.first.interest],['Loan payment',r.first.paid,true],
+    ['Tax, repairs, insurance and dues',r.first.operating],['Owner support',-r.first.credit],['Total to own',r.first.total,true],
+    ['Total to rent',r.firstRental],['Extra to own',r.first.total-r.firstRental,true]],
+    'The largest monthly cost of owning over this period is '+cash(r.peak)+'.');
+  el('exitMath').innerHTML='<div class="ledgers">'+ledger('Sale in year '+s.years,[
+    ['Selling price',d.sold],['Sale fees',-d.saleFees],['Tax on gain',-d.gainTax],['Remaining loan',-d.balance],['Sale proceeds',d.proceeds,true],
+    ['Invested cash',d.ownCash],['Buyer’s net value',d.own,true]])+
+    ledger('Alternative uses of cash',[
+     ['Renter’s invested cash',d.rentCash],['Returned deposit',r.deposit],['Renter’s net value',d.rent,true],
+     ['If you stayed',d.stay],['Buy minus rent',d.difference,true],['Buy minus stay',d.vsStay,true]])+'</div><p>Totals use unrounded amounts. Over this period you pay '+cash(r.interestPaid)+' of interest, repay '+cash(r.principalPaid)+' of principal and spend '+cash(r.operatingPaid)+' on operating costs before any credit.</p>';
+  const delta=n=>`<strong class="${tone(n)}">${signed(n)}</strong>`;
+  const table=(columns,rows)=>`<table><thead><tr>${columns.map(n=>'<th scope="col">'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(([title,...rest])=>`<tr><th scope="row">${title}</th>${rest.map(v=>'<td>'+v+'</td>').join('')}</tr>`).join('')}</tbody></table>`;
+  el('waitText').textContent='Stay at your current rent of '+cash(s.stayRent)+' until purchase. Before closing, prices change by '+pct(s.preGrowth)+' a year. All paths end at the same date, '+duration(r.length)+' from today.';
+  const status=x=>x<-.005?'Funding gap':x<s.reserve-.005?'Uses reserve':'Intact';
+  el('waitTable').innerHTML=table(['Choice','Purchase price','Cash at entry','Net at exit','vs. rent','Reserve'],[
+   ['Stay put','n/a',cash(0),cash(d.stay),delta(d.stay-d.rent),status(r.minStay)],
+   ['Rent this home','n/a',cash(r.deposit+s.leaseFees),cash(d.rent),cash(0),status(r.minRent)],
+   ...waits.map(z=>[z.delay?'Buy in '+z.delay+' months':'Buy today',cash(z.price),cash(z.closing),cash(z.last.own),delta(z.last.difference),status(z.minOwn)])
+  ]);
+  const best=waits.reduce((x,y)=>x.last.own>=y.last.own?x:y);
+  el('waitNote').textContent='Among purchase dates, '+(best.delay?'waiting '+best.delay+' months':'buying today')+' gives the highest modeled exit value.'+
+   (best.meetsReserve&&best.withinBudget?'':' This path breaches a cash or spending limit.')+' Only purchases before the exit month are shown. “Intact” means the modeled balance stays above your reserve.';
+  el('stressTable').innerHTML=table(['Scenario','First month owning','Buy minus rent','Change in lead',''],tests.map(({title,result:q},i)=>[
+   title,cash(q.first.total),delta(q.last.difference),signed(q.last.difference-d.difference),
+   `<button class="text" data-shock="${i}" aria-label="Try ${title.toLowerCase()}">Try it ↑</button>`
+  ]));
+  el('undo').hidden=undo===null;
+ }
+ function render(){
+  setFormat();view=Housing.compare(values);header();chart();results();
+ }
+ function toggle(show){
+  el('extra').hidden=!show;el('edit').setAttribute('aria-expanded',String(show));
+  el('edit').innerHTML=(show?'Hide assumptions':'All assumptions')+' <span aria-hidden="true">'+(show?'−':'+')+'</span>';
+ }
+ el('edit').onclick=()=>toggle(el('extra').hidden);
+ el('reset').onclick=()=>{undo=null;replace({...Housing.defaults});notify('Example restored.');};
+ controls.forEach(c=>c.addEventListener(c.tagName==='SELECT'?'change':'input',()=>{
+   collect();if(c.id==='currency')notify('Only the unit label changed. No currency conversion was applied.');
+ }));
+ el('scrub').addEventListener('input',e=>setYear(+e.target.value));
+ el('download').onclick=()=>save(new Blob([cleanHTML],{type:'text/html;charset=utf-8'}),'Rent-or-Buy.html');
+ el('save').onclick=()=>save(new Blob([JSON.stringify(values,null,2)+'\n'],{type:'application/json'}),'housing-inputs.json');
+ el('open').onclick=()=>el('choose').click();
+ el('choose').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+   if(f.size>65536)throw Error('Input files must be smaller than 64 KB.');
+   let obj;try{obj=JSON.parse(await f.text())}catch{throw Error('Choose a valid JSON file.')}
+   if(!obj||typeof obj!=='object'||!Object.hasOwn(obj,'price')||!Object.hasOwn(obj,'rent'))throw Error('Provide both price and rent.');
+   const next=Housing.validate(obj);undo=null;replace(next);notify('Loaded. Any omitted inputs use the example defaults.');
+  }catch(ex){notify('Could not load file. '+ex.message.slice(0,140))}
+  e.target.value='';
+ };
+ el('csv').onclick=()=>{
+  const rows=view.result.rows,fields=Object.keys(rows[0]);
+  const data=[['currency',...fields].join(','),...rows.map(row=>[values.currency,...fields.map(k=>k==='month'?row[k]:row[k].toFixed(2))].join(','))].join('\r\n');
+  save(new Blob([data+'\r\n'],{type:'text/csv;charset=utf-8'}),'housing-monthly.csv');
+ };
+ el('stressTable').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-shock]');if(!b)return;
+  undo={...values};replace({...values,...view.tests[+b.dataset.shock].patch});el('top').scrollIntoView();
+  el('years').focus({preventScroll:true});notify('Applied. Undo below the scenario table.');
+ });
+ el('undoButton').onclick=()=>{if(undo!==null){const prev=undo;undo=null;replace(prev);notify('Previous inputs restored.')}};
+ let lastWidth=0;
+ new ResizeObserver(entries=>{const w=entries[0].contentRect.width;if(Math.abs(w-lastWidth)>1){lastWidth=w;chart()}}).observe(el('chart'));
+ fill();render();
+})();</script>
+</body>
+</html>

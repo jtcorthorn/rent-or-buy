@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Compare renting, buying and waiting, month by month. Find the price and the length of stay that change the answer. Works offline with no account.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fbf8f0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Rent or Buy? · A housing calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23234f89' d='M1 16L11 6 21 16V35H1Z'/%3E%3Cpath fill='%23b34928' d='M21 16L30 6 39 16V35H21Z'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<a class="skip" href="#calculator">Skip to the calculator</a>
+<header><div class="shell mast">
+ <a href="#top" class="brand" aria-label="Rent or Buy home"><svg aria-hidden="true" viewBox="0 0 42 38" fill="none"><path d="M1 15L11 5L21 15V33H1Z" fill="#254f89"/><path d="M21 15L31 5L41 15V33H21Z" fill="#b44828"/><path d="M6 16H10V21H6ZM12 16H16V21H12ZM26 16H30V21H26ZM32 16H36V21H32ZM8 26H14V33H8ZM28 26H34V33H28Z" fill="#fbf8f0"/></svg>Rent or Buy</a>
+ <nav aria-label="Sections"><a href="#calculator">Calculator</a><a href="#timeline">Break-even</a><a href="#method">Method</a></nav>
+ <div class="actions"><a class="github" href="REPOSITORY_URL" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="dark" id="download"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 1V13M5 8L10 13L15 8M2 13V18H18V13"/></svg>Download<span class="wide"> HTML</span></button></div>
+</div></header>
+<main class="shell" id="top">
+ <noscript><p>Enable JavaScript for the interactive comparison. You can also run the model from the command line.</p></noscript>
+ <div id="feedback" role="alert" hidden></div>
+ <section class="hero" aria-labelledby="question">
+  <div class="lede">
+   <div class="eyebrow" id="state">Fictional example · USD</div>
+   <h1 id="question">Rent <i>or</i> buy?</h1>
+   <p id="call" aria-live="polite" aria-atomic="true"></p>
+   <p id="meaning">Compare the same home after selling, repaying the loan and investing the difference.</p>
+   <div class="duration">
+    <label for="years">How long will you stay? <output id="yearText" for="years">5 years</output></label>
+    <input type="range" min="1" max="30" step="1" value="5" id="years" data-key="years">
+    <div class="scale" aria-hidden="true"><span>1 year</span><span>10</span><span>20</span><span>30 years</span></div>
+    <div id="breakTeaser"></div>
+   </div>
+  </div>
+  <figure class="houses">
+   <!--STREET-->
+   <figcaption><div class="rental"><span>Rent &amp; invest</span><strong id="rentEnd"></strong></div><div class="sale"><span>Buy &amp; sell</span><strong id="buyEnd"></strong></div></figcaption>
+   <p class="caption" id="caption"></p>
+  </figure>
+ </section>
+ <p id="warning" class="warning" hidden></p>
+ <section id="calculator" aria-labelledby="calctitle">
+  <div class="line sectionHeading"><h2 id="calctitle">Run your numbers</h2>
+   <div class="tools"><label class="currency">Currency <select id="currency" data-key="currency" aria-label="Display currency"></select></label><button id="reset" class="text">Reset example</button></div>
+  </div>
+  <div class="grid primary" id="keys"></div>
+  <div class="line below">
+   <button id="edit" class="outline" aria-expanded="false" aria-controls="extra">All assumptions <span aria-hidden="true">+</span></button>
+   <div class="tools"><button class="text" id="save">Save inputs</button><button class="text" id="open">Load inputs</button><input type="file" id="choose" accept=".json,application/json" hidden></div>
+  </div>
+  <div id="extra" hidden></div>
+  <p class="privacy"><svg width="14" height="15" aria-hidden="true" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 0 1 8 0V8M8 11v3"/></svg> Calculations stay in this tab. Save your inputs to keep them after you close it.</p>
+ </section>
+ <section id="timeline" class="section">
+  <div class="sectionHeading line"><h2>When does buying pay off?</h2><button class="text" id="csv">Monthly figures ↓</button></div>
+  <p id="timelineText" class="subhead"></p>
+  <div class="chartFrame">
+   <div class="line chartKey"><span id="chartUnit">Buying minus renting, at sale</span><div><span class="key buyText">Buy ahead</span> <span class="key rentText">Rent ahead</span></div></div>
+   <div id="chart"></div>
+   <label class="chartControl" for="scrub"><input id="scrub" aria-label="Years until sale, chart selection" type="range" min="1" max="30" value="5"><output id="chartOutput" for="scrub"></output></label>
+  </div>
+  <div class="tiles" id="thresholds"></div>
+ </section>
+ <section id="cash" class="section">
+  <h2>Can you carry the cost?</h2>
+  <p class="subhead" id="feasibility"></p>
+  <div class="ledgers" id="ledger"></div>
+  <details class="drawer"><summary>See the exit calculation</summary><div id="exitMath"></div></details>
+ </section>
+ <section class="section" id="waiting">
+  <h2>What if you wait?</h2>
+  <p class="subhead" id="waitText"></p>
+  <div class="scroll" tabindex="0" aria-label="Net values for staying, renting, buying and waiting" id="waitTable"></div>
+  <p id="waitNote" class="caption"></p>
+ </section>
+ <section class="section" id="stress">
+  <h2>Change one assumption</h2>
+  <p class="subhead">Each row starts from the current inputs. Try a change, then undo it to return to your starting point.</p>
+  <div class="scroll" id="stressTable" tabindex="0" aria-label="Stress tests"></div>
+  <div id="undo" hidden><button id="undoButton" class="outline">Undo last change</button></div>
+ </section>
+ <section class="section method" id="method">
+  <div><div class="eyebrow">Model notes</div><h2>What counts?</h2>
+  <p>This is a scenario calculator. Local taxes, loan approval and future prices need independent checks.</p>
+  <a class="text" href="REPOSITORY_URL" target="_blank" rel="noreferrer">Read the source on GitHub ↗</a></div>
+  <div class="notes">
+   <details open><summary>Where does the down payment go?</summary><p>Each path starts with the same cash. The buyer pays the down payment, closing costs and initial work. The renter pays a deposit and a one-time fee. The deposit is returned in full at exit. Staying assumes no new move or deposit.</p><p>At each month-end, any housing budget left over goes into investments. A shortfall draws down the balance. Figures are nominal. Negative balances compound at the same assumed return and represent a funding gap. You would need to resolve that gap before using the result.</p></details>
+   <details><summary>How does the mortgage work?</summary><p>The annual quoted mortgage rate is divided by 12. A level payment includes principal and interest. Equal principal repays a fixed share of the original loan every month. An optional rate change recalculates the remaining payments once. Only the outstanding balance is deducted at sale.</p></details>
+   <details><summary>How is the comparison calculated?</summary><p>The buyer sells at the modeled price, less any sale discount, selling fees, simplified tax on positive gains and outstanding debt. We add the proceeds to invested cash. The rental path ends with invested cash plus the returned deposit. The difference is the buyer’s advantage after exit.</p><p>Comparable rent isolates the cost of owning the same home. Staying in a cheaper home answers a different question. A delayed buyer stays put until closing. Each option ends in the same month.</p></details>
+   <details><summary>Which rates and taxes apply?</summary><p>Investment returns and property appreciation compound monthly at effective annual rates. Rent and operating costs step up on each anniversary of the starting date. Property tax and maintenance start as percentages of purchase price. Insurance and dues use monthly amounts. All operating costs rise with inflation.</p><p>The optional gain tax applies to the positive amount left after sale fees and original purchase price. Change the inputs to fit your estimates. Local deductions, transaction rules, financing eligibility, transfer restrictions, currency conversions and tax relief are outside the model.</p></details>
+   <details><summary>How should I read break-even?</summary><p>The chart tracks the difference if you sold in each month, for up to 30 years. The first crossing can reverse. The price threshold holds rent and all other assumptions fixed. The growth threshold holds price fixed. Both solve for equal net value at the selected exit date. They ignore credit eligibility, liquidity and personal preferences.</p></details>
+   <details><summary>How do I take it offline?</summary><p>Download the HTML file, then open it in a current browser. The download starts with the fictional example. “Save inputs” creates a separate JSON file with your numbers. Use “Load inputs” to reopen it. Anyone who can access your input file can read its contents. There is no account, analytics or remote storage.</p></details>
+  </div>
+ </section>
+</main>
+<footer><div class="shell line"><span>Rent or Buy · 1.0.0</span><a href="https://jtcorthorn.github.io/" target="_blank" rel="noreferrer">More tools by JT Corthorn ↗</a><a href="#top">Back to top ↑</a></div></footer>
+<p id="notice" role="status" hidden></p>
+<script>/*MODEL*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
